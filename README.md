@@ -81,7 +81,7 @@ Functional dependencies (FDs) for each table. Every left side is a key, so each 
 
 ---
 
-## Sprint 2 goals (this sprint)
+## Sprint 2 goals 
 | Goal | Success criterion | Status | Evidence |
 |------|-------------------|--------|----------|
 | Add game_type (regular / playoff) to Games | `DESCRIBE Games` shows it; any other value is rejected | Done | schema.sql |
