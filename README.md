@@ -17,6 +17,7 @@ and the players on those teams, including their per-game stats.
 | `sql/security.sql` | Fan / editor roles and the public view (run as root) |
 | `sql/security_fan.sql`, `sql/security_editor.sql` | Tests run as each user |
 | `sql/query_plans.sql` | Q1 written as three equivalent plans |
+| `docs/query_plans.md` | The three Q1 plans in relational algebra, with row counts at each step |
  
 How to run:
  
@@ -27,7 +28,12 @@ mysql -u <user> -p <database> < sql/dml.sql
 mysql -u <user> -p -t <database> < sql/queries.sql
 mysql -u <user> -p -t <database> < sql/query_plans.sql
 mysql -u <user> -p -t <database> < sql/modify.sql
+mysql -u <user> -p -t --force <database> < sql/record_game.sql
+mysql -u root -p -t <database> < sql/security.sql
+mysql -u fan -pFan_Pass_2026 -t --force <database> < sql/security_fan.sql
+mysql -u editor -pEditor_Pass_2026 -t --force <database> < sql/security_editor.sql
 ```
+`--force` keeps going after an error: some statements in those scripts fail on purpose (rejected inserts, denied privileges). The fan and editor passwords are for the demo only.
  
 ---
  
@@ -115,13 +121,13 @@ Covers ACID Transactions, Basic Security and Analysing Query Algorithms. Each go
  
 ### Known issues (found in Sprint 2, fixed in Sprint 3)
  
-| Query | Issue | Planned fix |
-|-------|-------|-------------|
-| Q3, Q4 | Player_History is joined on player_id only, so a traded player's stats would count for every team he played for. Correct on our sample data only because each player has one stint. | Match the stint whose dates cover the game date |
-| Q8 | DISTINCT on names would merge two different players with the same name (the NHL has two Sebastian Ahos) | Add player_id to the SELECT |
-| Q9 | The inner join drops skaters with no playoff games (Matthews) | LEFT JOIN, with NULL playoff values |
-| Q1 | Groups by the names too, so it doesn't rely on player_id → name, and has no HAVING | Group by player_id only + HAVING |
-| Q7 | No existential condition | Add EXISTS (playoff skaters only) |
+| Query | Issue | Fix | Status |
+|-------|-------|-----|--------|
+| Q3, Q4 | Player_History is joined on player_id only, so a traded player's stats would count for every team he played for. Correct on our sample data only because each player has one stint. | Match the stint whose dates cover the game date | Fixed (tested with Garland, traded VAN → TOR) |
+| Q8 | DISTINCT on names would merge two different players with the same name (the NHL has two Sebastian Ahos) | Add player_id to the SELECT | Fixed |
+| Q9 | The inner join drops skaters with no playoff games (Matthews) | LEFT JOIN, with NULL playoff values | Fixed (Matthews and Garland show NULL) |
+| Q1 | Groups by the names too, so it doesn't rely on player_id → name, and has no HAVING | Group by player_id only + HAVING | Fixed |
+| Q7 | No existential condition | Add EXISTS (playoff skaters only) | Fixed, plus Q7b: the same query as joins only |
  
 ---
  
@@ -136,8 +142,8 @@ Covers ACID Transactions, Basic Security and Analysing Query Algorithms. Each go
 | 5 | Concurrency and recovery tests | Not completed (see below) |
  
 We prioritized goals 1, 2, and 4 because they fix wrong queries (queries that give wrong answers on traded players) and unsafe SQL code handling. Goals 3 and 5 are about performance and failure handling, which only matter once the data is correct.
-
-Goal 4: fixed Q1, Q3, Q4, Q7, Q8, Q9 (see Known issues), added a traded player (Garland) to dml.sql to test Q3/Q4, added Q7b (Q7 rewritten as a join), and analysed Q1 as three equivalent plans in `sql/query_plans.sql`.
+ 
+Goal 4: fixed Q1, Q3, Q4, Q7, Q8, Q9 (see Known issues), added a traded player (Garland) to dml.sql to test Q3/Q4, added Q7b (Q7 rewritten as a join), and analysed Q1 as three equivalent plans in `sql/query_plans.sql` (row counts and reasoning in `docs/query_plans.md`).
  
 ## Goals we did not meet
  
@@ -186,4 +192,5 @@ A typical night: games end → an import job pulls the box scores from a public 
  
 ## Use of AI
 We used Claude (Anthropic) to review our ERD and queries and to explain our errors. Our team made every design decision (Game_Days, game_type, which queries to write), and we ran and checked all SQL ourselves.
+ 
  
