@@ -13,6 +13,10 @@ and the players on those teams, including their per-game stats.
 | `sql/dml.sql` | Sample data |
 | `sql/queries.sql` | Queries over the stats |
 | `sql/modify.sql` | Query-driven INSERT / DELETE (in a rolled-back transaction) |
+| `sql/record_game.sql` | Triggers + recording a game in one transaction |
+| `sql/security.sql` | Fan / editor roles and the public view (run as root) |
+| `sql/security_fan.sql`, `sql/security_editor.sql` | Tests run as each user |
+| `sql/query_plans.sql` | Q1 written as three equivalent plans |
  
 How to run:
  
@@ -21,6 +25,7 @@ Run in this order:
 mysql -u <user> -p <database> < sql/schema.sql
 mysql -u <user> -p <database> < sql/dml.sql
 mysql -u <user> -p -t <database> < sql/queries.sql
+mysql -u <user> -p -t <database> < sql/query_plans.sql
 mysql -u <user> -p -t <database> < sql/modify.sql
 ```
  
@@ -131,11 +136,13 @@ Covers ACID Transactions, Basic Security and Analysing Query Algorithms. Each go
 | 5 | Concurrency and recovery tests | Not completed (see below) |
  
 We prioritized goals 1, 2, and 4 because they fix wrong queries (queries that give wrong answers on traded players) and unsafe SQL code handling. Goals 3 and 5 are about performance and failure handling, which only matter once the data is correct.
+
+Goal 4: fixed Q1, Q3, Q4, Q7, Q8, Q9 (see Known issues), added a traded player (Garland) to dml.sql to test Q3/Q4, added Q7b (Q7 rewritten as a join), and analysed Q1 as three equivalent plans in `sql/query_plans.sql`.
  
 ## Goals we did not meet
  
 **Goal 3: Index player lookups and analyse the B+-tree (not completed)**
-Our sample data has only 6 players, which fit in a single block. In the EM model, a table scan of one block costs 1 I/O, while an index lookup costs at least 2, so the index could not show any benefit on our data. The goal also didn't define what the B+-tree analysis should include.
+Our sample data has only 7 players, which fit in a single block. In the EM model, a table scan of one block costs 1 I/O, while an index lookup costs at least 2, so the index could not show any benefit on our data. The goal also didn't define what the B+-tree analysis should include.
 Restated: After loading a full season (see short-term goals), create an index on Players(last_name, first_name). Then calculate its fan-out and height from our schema's column sizes, and compare the I/O cost of a table scan with a B+-tree lookup, range search and insert. Done when the analysis shows fewer I/Os for a name lookup than a full scan.
  
 **Goal 5: Concurrency and recovery tests (not completed)**
@@ -161,7 +168,7 @@ A typical night: games end → an import job pulls the box scores from a public 
  
 | Goal | Why | Done when |
 |------|-----|-----------|
-| Load a full season of real data | Our 6 players can't show indexing (goal 3) and hide bugs like the traded-player issue in Q3/Q4 | Data from one full regular season is imported from the NHL's public stats, and the counts match the NHL's (32 teams, 1,312 games per season) |
+| Load a full season of real data | Our 7 players can't show indexing (goal 3), and a small hand-made data set hides bugs like the traded-player issue in Q3/Q4 (we only caught it by adding a traded player by hand) | Data from one full regular season is imported from the NHL's public stats, and the counts match the NHL's (32 teams, 1,312 games per season) |
 | Finish goals 3 and 5 | Both are now clearly defined and only need real data and a local server | Each meets its restated "done when" above |
 | Add team stats | Fans can compare players but not teams; we store team names and scores, but not stats like shots or power plays | Every game has a stats row for both teams, and each team's goals match the game's final score |
 | Record each goal | We only store per-game totals, so fans can't see who scored or assisted on a specific goal, or in which period | A Goals table stores the scorer, up to two assisters, the goalie in the net, and the period and time; for every game, the goals and assists it adds up to match Skater_Game_Stats |

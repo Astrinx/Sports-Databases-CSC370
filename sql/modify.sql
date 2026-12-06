@@ -16,7 +16,7 @@ START TRANSACTION;
 -- Create empty stat lines for game 3 (TOR vs VAN, 2024-10-14), but
 -- only for skaters whose stint covers the game date on either team.
 -- end_date IS NULL = current stint (= NULL would never be true).
--- Expected: 0 -> 3 (Hughes, Pettersson for VAN; Matthews for TOR)
+-- Expected: 0 -> 4 (Hughes, Pettersson for VAN; Matthews, Garland for TOR)
 -- -------------------------------------------------------------
 SELECT COUNT(*) AS lines_game_3 FROM Skater_Game_Stats WHERE game_id = 3;
 
@@ -69,7 +69,7 @@ SELECT COUNT(*) AS game_days FROM Game_Days;
 -- Remove the stat lines of skaters with fewer than 2 total points.
 -- MySQL error 1093 blocks a DELETE whose subquery reads the same
 -- table, so the subquery is wrapped in a derived table (AS low).
--- Expected: removes Matthews' 1 line (1 point); 11 -> 10
+-- Expected: removes Matthews' 1 line (1 point); 13 -> 12
 -- -------------------------------------------------------------
 SELECT COUNT(*) AS skater_lines FROM Skater_Game_Stats;
 
@@ -84,7 +84,7 @@ SELECT COUNT(*) AS skater_lines FROM Skater_Game_Stats;
 
 ROLLBACK;
 
--- After ROLLBACK everything is undone. Expected: 5 games, 5 game days, 11 lines
+-- After ROLLBACK everything is undone. Expected: 5 games, 5 game days, 13 lines
 SELECT COUNT(*) AS games        FROM Games;
 SELECT COUNT(*) AS game_days    FROM Game_Days;
 SELECT COUNT(*) AS skater_lines FROM Skater_Game_Stats;

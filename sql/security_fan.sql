@@ -6,7 +6,7 @@
 
 -- 1. The fan CAN read the public view.
 SELECT player_id, first_name, last_name FROM Public_Players ORDER BY player_id;
--- Expected: 6 rows (Hughes, Pettersson, McDavid, Demko, Skinner, Matthews)
+-- Expected: 7 rows (Hughes, Pettersson, McDavid, Demko, Skinner, Matthews, Garland)
 
 -- 2. Private data isn't in the view at all.
 SELECT birth_date FROM Public_Players;

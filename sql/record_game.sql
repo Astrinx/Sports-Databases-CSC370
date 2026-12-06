@@ -99,7 +99,7 @@ DELIMITER ;
 SELECT (SELECT COUNT(*) FROM Game_Days)         AS game_days_before,
        (SELECT COUNT(*) FROM Games)             AS games_before,
        (SELECT COUNT(*) FROM Skater_Game_Stats) AS skater_stats_before;
--- Expected: 5, 5, 11
+-- Expected: 5, 5, 13
 
 START TRANSACTION;
 
@@ -125,7 +125,7 @@ ROLLBACK;
 SELECT (SELECT COUNT(*) FROM Game_Days)         AS game_days_after,
        (SELECT COUNT(*) FROM Games)             AS games_after,
        (SELECT COUNT(*) FROM Skater_Game_Stats) AS skater_stats_after;
--- Expected: 5, 5, 11 (same as before: no half-recorded game)
+-- Expected: 5, 5, 13 (same as before: no half-recorded game)
 
 
 -- =============================================================
@@ -162,4 +162,4 @@ SELECT (SELECT COUNT(*) FROM Game_Days)         AS game_days,
        (SELECT COUNT(*) FROM Games)             AS games,
        (SELECT COUNT(*) FROM Skater_Game_Stats) AS skater_stats,
        (SELECT COUNT(*) FROM Player_History)    AS stints;
--- Expected: 5, 5, 11, 6
+-- Expected: 5, 5, 13, 8

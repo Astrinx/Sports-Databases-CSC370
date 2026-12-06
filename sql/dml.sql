@@ -22,10 +22,11 @@ INSERT INTO Players (player_id, first_name, last_name) VALUES
   (3, 'Connor',   'McDavid'),
   (4, 'Thatcher', 'Demko'),
   (5, 'Stuart',   'Skinner'),
-  (6, 'Auston',   'Matthews');
+  (6, 'Auston',   'Matthews'),
+  (8, 'Conor',    'Garland');
 
 INSERT INTO Skaters (player_id, position, shoots) VALUES
-  (1, 'D', 'L'), (2, 'C', 'L'), (3, 'C', 'L'), (6, 'C', 'L');
+  (1, 'D', 'L'), (2, 'C', 'L'), (3, 'C', 'L'), (6, 'C', 'L'), (8, 'RW', 'R');
 
 INSERT INTO Goalies (player_id, catches) VALUES
   (4, 'L'), (5, 'L');
@@ -37,6 +38,12 @@ INSERT INTO Player_History (player_id, team_id, start_date) VALUES
   (4, 1, '2014-10-01'),
   (5, 2, '2019-10-01'),
   (6, 3, '2016-10-01');
+
+-- Garland was traded VAN -> TOR (made up), so he has two stints.
+-- Used to test that Q3/Q4 count his points for the right team only.
+INSERT INTO Player_History (player_id, team_id, start_date, end_date) VALUES
+  (8, 1, '2021-10-01', '2024-10-11'),   -- VAN, ends the day before the trade
+  (8, 3, '2024-10-12', NULL);           -- TOR, current stint
 
 INSERT INTO Game_Days (game_date, season_year_start) VALUES
   ('2024-10-10', 2024),
@@ -54,7 +61,9 @@ INSERT INTO Skater_Game_Stats (player_id, game_id, goals, assists, plus_minus, p
   (2, 1, 1, 0,  1, 0),
   (3, 1, 1, 1, -1, 0),
   (3, 2, 2, 1,  2, 0),
-  (6, 2, 1, 0, -1, 0);
+  (6, 2, 1, 0, -1, 0),
+  (8, 1, 1, 0, 1, 0),    -- game 1 (VAN vs EDM), playing for VAN
+  (8, 2, 0, 1, -1, 0);   -- game 2 (EDM vs TOR), playing for TOR
 
 INSERT INTO Goalie_Game_Stats (player_id, game_id, shots_against, saves, decision) VALUES
   (4, 1, 30, 28, 'W'),
